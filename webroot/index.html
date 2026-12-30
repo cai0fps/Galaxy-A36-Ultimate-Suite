@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>A36 Control Center</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: rgba(20, 22, 28, 0.88);
+      --surface-2: rgba(33, 37, 46, 0.85);
+      --surface-solid: #14161c;
+      --text: #f4f6fb;
+      --muted: #8b92a3;
+      --line: rgba(255, 255, 255, 0.08);
+      --accent: #3d8bff;
+      --accent-2: #6caeff;
+      --ok: #30d158;
+      --warn: #ffc93c;
+      --err: #ff4f5e;
+      --mood: rgba(61, 139, 255, 0.18);
+      --mood-solid: #3d8bff;
+      --radius: 26px;
+      --font: -apple-system, BlinkMacSystemFont, "SamsungOne", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -120px -60px auto -60px;
+      height: 420px;
+      background: radial-gradient(ellipse at 50% 0%, var(--mood) 0%, rgba(0,0,0,0) 72%);
+      pointer-events: none;
+      transition: background 0.6s ease;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 104px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px 14px;
+      gap: 10px;
+    }
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(61,139,255,0.16);
+      color: var(--accent-2);
+      border: 1px solid rgba(61,139,255,0.28);
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .live-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .live-btn.on {
+      color: var(--ok);
+      background: rgba(48,209,88,0.12);
+      border-color: rgba(48,209,88,0.32);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .live-btn.on .live-dot {
+      box-shadow: 0 0 10px var(--ok);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.38); opacity: 0.6; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Tabs */
+    .tab-view { display: none; }
+    .tab-view.active {
+      display: block;
+      animation: fadeUp 0.22s ease;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+    }
+
+    /* Hero battery gauge */
+    .hero {
+      display: grid;
+      grid-template-columns: 124px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .gauge {
+      position: relative;
+      width: 124px;
+      height: 124px;
+    }
+    .gauge svg { width: 124px; height: 124px; transform: rotate(-90deg); }
+    .gauge-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+    .gauge-fg {
+      fill: none;
+      stroke: var(--mood-solid);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 314.16;
+      stroke-dashoffset: 314.16;
+      transition: stroke-dashoffset 0.55s cubic-bezier(.22,.61,.36,1), stroke 0.4s ease;
+    }
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .gauge-pct { font-size: 28px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .gauge-watts { font-size: 11.5px; font-weight: 700; color: var(--mood-solid); margin-top: 4px; }
+
+    .hero-meta { display: flex; flex-direction: column; gap: 8px; }
+    .hero-state {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .mini-box {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 7px 9px;
+    }
+    .mini-val { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+    .mini-lbl { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+
+    /* Sparkline */
+    .spark-wrap {
+      margin-top: 13px;
+      background: rgba(0,0,0,0.34);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 9px 10px 6px;
+    }
+    .spark-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .spark-legend span { display: inline-flex; align-items: center; gap: 4px; margin-left: 9px; }
+    .spark-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .spark-svg { width: 100%; height: 54px; display: block; }
+
+    /* Segmented controls */
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: rgba(0,0,0,0.38);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 4px;
+      margin-top: 8px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(61,139,255,0.35);
+    }
+
+    /* Kernel chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.055);
+      border: 1px solid rgba(255,255,255,0.07);
+      color: #cfd5e3;
+    }
+    .chip b { color: var(--accent-2); font-weight: 800; }
+
+    /* Bars */
+    .mem-row { margin-bottom: 10px; }
+    .mem-row:last-child { margin-bottom: 0; }
+    .mem-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .mem-head span:last-child { color: var(--muted); font-weight: 600; }
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+    }
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, #6ce5ff 100%);
+      transition: width 0.45s cubic-bezier(.22,.61,.36,1);
+    }
+    .bar.zram > div {
+      background: linear-gradient(90deg, #6d5dfc 0%, #b57bff 100%);
+    }
+
+    /* Badges & Rows */
+    .badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: rgba(48,209,88,0.16); color: var(--ok); }
+    .badge.warn { background: rgba(255,201,60,0.16); color: var(--warn); }
+    .badge.err { background: rgba(255,79,94,0.18); color: var(--err); }
+    .badge.info { background: rgba(61,139,255,0.16); color: var(--accent-2); }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .row-title { font-size: 13.5px; font-weight: 700; }
+    .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Tactile toggle switch */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.22s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      transition: transform 0.22s cubic-bezier(.22,.61,.36,1);
+    }
+    .switch.on {
+      background: var(--accent);
+      border-color: rgba(108,174,255,0.45);
+    }
+    .switch.on.ok { background: var(--ok); }
+    .switch.on::after { transform: translateX(20px); }
+
+    /* Audio hero */
+    .bt-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 0 12px;
+    }
+    .bt-orb {
+      width: 56px;
+      height: 56px;
+      border-radius: 20px;
+      background: rgba(61,139,255,0.14);
+      border: 1px solid rgba(61,139,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-2);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .bt-orb.live::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 23px;
+      border: 1.5px solid var(--ok);
+      opacity: 0.65;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .bt-orb.live {
+      background: rgba(48,209,88,0.14);
+      border-color: rgba(48,209,88,0.4);
+      color: var(--ok);
+    }
+    .verdict {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      font-size: 12px;
+      line-height: 1.42;
+      background: rgba(255,255,255,0.045);
+      border-left: 3px solid var(--accent);
+      color: #dce2ef;
+    }
+    .verdict.ok { border-left-color: var(--ok); }
+    .verdict.warn { border-left-color: var(--warn); }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.09s ease, opacity 0.15s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.85; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn.primary {
+      background: linear-gradient(135deg, #2d7dff 0%, #4da1ff 100%);
+      border-color: rgba(255,255,255,0.18);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(45,125,255,0.28);
+    }
+    .btn.small {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      border-radius: 11px;
+    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #fff;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+    .btn.loading .spinner { display: inline-block; }
+
+    /* Console */
+    .console {
+      margin-top: 10px;
+      background: #07080b;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #b7c2d6;
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translate(-50%, 16px);
+      background: rgba(26, 30, 38, 0.96);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 90;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Floating bottom nav */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 492px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px;
+      border-radius: 26px;
+      background: rgba(18, 20, 26, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.11);
+      box-shadow: 0 12px 34px rgba(0,0,0,0.65);
+      z-index: 80;
+    }
+    .dock button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px 7px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dock button svg { width: 20px; height: 20px; }
+    .dock button.active {
+      background: rgba(61,139,255,0.18);
+      color: #fff;
+    }
+    .dock button.active svg { color: var(--accent-2); }
+
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin: 12px 0 2px;
+    }
+    .stat-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-tile {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.055);
+      border-radius: 16px;
+      padding: 10px 11px;
+    }
+    .stat-tile .v { font-size: 14px; font-weight: 800; line-height: 1.25; }
+    .stat-tile .l { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">
+          A36 Control <span class="brand-tag">v2.0</span>
+        </div>
+        <div class="brand-sub" id="hdrSub">SM-A366E · Conectando...</div>
+      </div>
+      <button class="live-btn on" id="btnLive" onclick="toggleLive()">
+        <span class="live-dot"></span>
+        <span id="liveTxt">AO VIVO</span>
+      </button>
+    </header>
+
+    <!-- TAB 1: PAINEL -->
+    <main class="tab-view active" id="tab-home">
+      <section class="card">
+        <div class="hero">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+              <circle class="gauge-fg" id="battRing" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-pct" id="bLevel">--%</div>
+              <div class="gauge-watts" id="bWatts">-- W</div>
+            </div>
+          </div>
+
+          <div class="hero-meta">
+            <div class="hero-state" id="bProto">Lendo bateria...</div>
+            <div class="mini-grid">
+              <div class="mini-box">
+                <div class="mini-val" id="bTemp">--°C</div>
+                <div class="mini-lbl">Temperatura</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-val" id="bCurr">-- mA</div>
+                <div class="mini-lbl" id="bAvgLbl">Média</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-val" id="bVolt">-- V</div>
+                <div class="mini-lbl">Tensão</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-val" id="bHealth">--%</div>
+                <div class="mini-lbl" id="bCycLbl">Saúde</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spark-wrap">
+          <div class="spark-head">
+            <span>HISTÓRICO AO VIVO</span>
+            <div class="spark-legend">
+              <span><i style="background:#3d8bff"></i>Potência</span>
+              <span><i style="background:#ff9f43"></i>Temp</span>
+            </div>
+          </div>
+          <svg class="spark-svg" viewBox="0 0 280 54" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gW" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3d8bff" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#3d8bff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path id="spAreaW" fill="url(#gW)" d=""></path>
+            <polyline id="spLineW" fill="none" stroke="#3d8bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+            <polyline id="spLineT" fill="none" stroke="#ff9f43" stroke-width="1.8" stroke-dasharray="3 2" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+          </svg>
+        </div>
+
+        <div class="sec-title">Proteção da Bateria</div>
+        <div class="seg">
+          <button id="pbOff" onclick="setBatteryProtect('0')">Desativada</button>
+          <button id="pbBasic" onclick="setBatteryProtect('3')">Básica</button>
+          <button id="pbMax" onclick="setBatteryProtect('1')">Máxima</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-label">CPU &amp; Memória</span>
+          <span class="badge info" id="cpuBadge">-- / -- MHz</span>
+        </div>
+
+        <div class="mem-row">
+          <div class="mem-head">
+            <span><b>RAM Física</b></span>
+            <span id="ramVal">-- / -- GB</span>
+          </div>
+          <div class="bar"><div id="ramBar"></div></div>
+        </div>
+        <div class="mem-row">
+          <div class="mem-head">
+            <span><b>ZRAM (RAM Plus)</b></span>
+            <span id="zramVal">-- / -- GB</span>
+          </div>
+          <div class="bar zram"><div id="zramBar"></div></div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">TCP <b id="cTcp">--</b></span>
+          <span class="chip">SWP <b id="cSwp">--</b></span>
+          <span class="chip">I/O <b id="cRa">--</b></span>
+          <span class="chip">ZRAM <b id="cZalgo">--</b></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: AUDIO -->
+    <main class="tab-view" id="tab-audio">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-label">Estúdio Bluetooth &amp; Áudio</span>
+          <button class="btn small" onclick="refreshBt(true)">Diagnosticar</button>
+        </div>
+
+        <div class="bt-hero">
+          <div class="bt-orb" id="btOrb">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>
+            </svg>
+          </div>
+          <div style="min-width:0; flex:1;">
+            <div class="row-title" id="btName" style="font-size:15.5px;">Verificando...</div>
+            <div class="row-sub" id="btRouteMeta">Saída: --</div>
+            <div style="margin-top:5px;"><span class="badge info" id="btStateBadge">--</span></div>
+          </div>
+        </div>
+
+        <div class="stat-grid-2">
+          <div class="stat-tile"><div class="v" id="btCodec">--</div><div class="l">Codec A2DP Ativo</div></div>
+          <div class="stat-tile"><div class="v" id="btFormat">--</div><div class="l">Taxa &amp; Bits</div></div>
+          <div class="stat-tile"><div class="v" id="btChannel">--</div><div class="l">Canal &amp; Offload</div></div>
+          <div class="stat-tile"><div class="v" id="btCaps" style="font-size:12.5px;">--</div><div class="l">Suportados pelo Fone</div></div>
+        </div>
+
+        <div class="verdict" id="btDiagBox">Conecte um fone Bluetooth ou USB-C e toque em Diagnosticar.</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="card-label">Processamento SoundAlive</span></div>
+        <div class="row">
+          <div>
+            <div class="row-title">Tube Amp Pro</div>
+            <div class="row-sub">Timbre valvulado quente via DSP</div>
+          </div>
+          <div class="switch" id="swTube" onclick="toggleTube()"></div>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">Upscaler UHQ (USB-C)</div>
+            <div class="row-sub">Efeito K2HD para fones com fio/USB-C</div>
+          </div>
+          <div class="switch" id="swK2hd" onclick="toggleK2hd()"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: MÓDULOS -->
+    <main class="tab-view" id="tab-mods">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-label">Integridade dos Mounts</span>
+          <span class="badge ok" id="suiteSummary">4/4</span>
+        </div>
+
+        <div class="row">
+          <div><div class="row-title">Câmera Mod (One UI 9)</div><div class="row-sub" id="mCamMeta">camera-feature.xml</div></div>
+          <span class="badge warn" id="mCamBadge">...</span>
+        </div>
+        <div class="row">
+          <div><div class="row-title">One UI Tweaks (System)</div><div class="row-sub" id="mSysMeta">floating_feature.xml</div></div>
+          <span class="badge warn" id="mSysBadge">...</span>
+        </div>
+        <div class="row">
+          <div><div class="row-title">One UI Tweaks (Vendor)</div><div class="row-sub" id="mVndMeta">/vendor/etc/floating_feature.xml</div></div>
+          <span class="badge warn" id="mVndBadge">...</span>
+        </div>
+        <div class="row">
+          <div><div class="row-title">AdBlock Hosts (StevenBlack)</div><div class="row-sub" id="mHostsMeta">/system/etc/hosts</div></div>
+          <span class="badge warn" id="mHostsBadge">...</span>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button class="btn primary" id="btnRepair" onclick="runRepair()">
+            <span class="spinner"></span>
+            <span>Reparar &amp; Reaplicar Tudo</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="card-label">AdBlock Hosts</span></div>
+        <div class="row">
+          <div>
+            <div class="row-title">Bloquear anúncios e rastreadores</div>
+            <div class="row-sub" id="adbSub">Montagem segura (nunca deixa 0 bytes)</div>
+          </div>
+          <div class="switch ok" id="swAdblock" onclick="toggleAdblock()"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn" id="btnUpdateHosts" onclick="updateHosts()">
+            <span class="spinner"></span>
+            <span>Atualizar Lista de Hosts</span>
+          </button>
+        </div>
+        <div class="console" id="modConsole"></div>
+      </section>
+    </main>
+
+    <!-- TAB 4: AJUSTES -->
+    <main class="tab-view" id="tab-tools">
+      <section class="card">
+        <div class="card-head"><span class="card-label">Tela &amp; Desempenho</span></div>
+        <div class="row">
+          <div>
+            <div class="row-title">Perfil de Desempenho Leve</div>
+            <div class="row-sub">Menos calor e melhor autonomia no dia a dia</div>
+          </div>
+          <div class="switch" id="swProfile" onclick="toggleProfile()"></div>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">Taxa de Atualização 120 Hz</div>
+            <div class="row-sub" id="hzSub">Desative para travar em 60 Hz</div>
+          </div>
+          <div class="switch" id="swHz" onclick="toggleHz()"></div>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">Extra Dim (Brilho Extra Baixo)</div>
+            <div class="row-sub">Conforto visual no escuro</div>
+          </div>
+          <div class="switch" id="swEdim" onclick="toggleEdim()"></div>
+        </div>
+
+        <div class="sec-title">Velocidade das Animações</div>
+        <div class="seg">
+          <button id="anim05" onclick="setAnim('0.5')">0.5x</button>
+          <button id="anim075" onclick="setAnim('0.75')">0.75x</button>
+          <button id="anim10" onclick="setAnim('1.0')">1.0x</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="card-label">Conectividade &amp; Manutenção</span></div>
+        <div class="row">
+          <div>
+            <div class="row-title">ADB Wi-Fi (porta 5555)</div>
+            <div class="row-sub" id="adbWifiMeta">Verificando...</div>
+          </div>
+          <div class="switch ok" id="swAdbWifi" onclick="toggleAdbWifi()"></div>
+        </div>
+        <div class="btn-grid" style="margin-top:12px;">
+          <button class="btn" id="btnFixLog" onclick="fixCameraLog()">Limpar LOG Câmera</button>
+          <button class="btn" id="btnArt" onclick="compileArt()">
+            <span class="spinner"></span>
+            <span>Compilar ART</span>
+          </button>
+        </div>
+        <div class="console" id="toolConsole"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <nav class="dock">
+    <button class="active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg>
+      <span>Painel</span>
+    </button>
+    <button data-tab="audio" onclick="switchTab('audio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Áudio</span>
+    </button>
+    <button data-tab="mods" onclick="switchTab('mods')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Módulos</span>
+    </button>
+    <button data-tab="tools" onclick="switchTab('tools')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <script>
+    const API = "sh /data/adb/modules/z_a36_suite/webui_api.sh";
+    const RING_LEN = 314.16;
+    let cbSeq = 0;
+    let liveOn = true;
+    let liveTimer = null;
+    let toastTimer = null;
+    let busyFast = false;
+    let busyAction = false;
+    let histW = [];
+    let histT = [];
+    let state = {
+      lh: "0", hz: "1", edim: "0", pbat: "0", pbth: "90",
+      tube: "0", k2hd: "0", adbPaused: "0",
+      adbPort: "", wifiIp: "", hstCnt: "85524"
+    };
+
+    function execRoot(cmd) {
+      return new Promise((resolve) => {
+        if (!window.ksu || typeof window.ksu.exec !== "function") {
+          resolve({ errno: -1, stdout: "", stderr: "Abra pelo KernelSU Manager." });
+          return;
+        }
+        const cbName = "__ksu_cb_" + Date.now() + "_" + (++cbSeq);
+        window[cbName] = (errno, stdout, stderr) => {
+          delete window[cbName];
+          resolve({ errno, stdout: stdout || "", stderr: stderr || "" });
+        };
+        try {
+          window.ksu.exec(cmd, "{}", cbName);
+        } catch (e) {
+          delete window[cbName];
+          resolve({ errno: -1, stdout: "", stderr: String(e) });
+        }
+      });
+    }
+
+    function parseKV(text) {
+      const m = {};
+      (text || "").split(/\r?\n/).forEach(line => {
+        const i = line.indexOf("=");
+        if (i > 0) m[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+      });
+      return m;
+    }
+
+    function toast(msg) {
+      if (!msg) return;
+      if (window.ksu && typeof window.ksu.toast === "function") window.ksu.toast(msg);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function showConsole(id, text) {
+      const el = document.getElementById(id);
+      if (!el || !text) return;
+      el.style.display = "block";
+      el.textContent = text.trim();
+    }
+
+    function setBadge(id, cls, text) {
+      const el = document.getElementById(id);
+      el.className = "badge " + cls;
+      el.textContent = text;
+    }
+
+    function setBtnLoading(id, on) {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.disabled = on;
+      b.classList.toggle("loading", on);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".dock button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      if (name === "audio") refreshBt(false);
+    }
+
+    function drawSparkline() {
+      const wPts = [];
+      const tPts = [];
+      const n = Math.max(histW.length, histT.length);
+      if (n < 2) return;
+      const wMax = Math.max(6, ...histW) * 1.15;
+      const tMin = Math.min(25, ...histT) - 2;
+      const tMax = Math.max(46, ...histT) + 2;
+      for (let i = 0; i < n; i++) {
+        const x = (i / (n - 1)) * 280;
+        const wy = 50 - ((histW[i] || 0) / wMax) * 44;
+        const ty = 50 - (((histT[i] || tMin) - tMin) / Math.max(1, tMax - tMin)) * 44;
+        wPts.push(`${x.toFixed(1)},${wy.toFixed(1)}`);
+        tPts.push(`${x.toFixed(1)},${ty.toFixed(1)}`);
+      }
+      document.getElementById("spLineW").setAttribute("points", wPts.join(" "));
+      document.getElementById("spLineT").setAttribute("points", tPts.join(" "));
+      document.getElementById("spAreaW").setAttribute("d", `M0,54 L${wPts.join(" L")} L280,54 Z`);
+    }
+
+    function applyFastData(m, elapsedMs) {
+      if (!m.LVL && !m.CAM_SZ) return;
+
+      const lvl = Math.max(0, Math.min(100, Number(m.LVL || 0)));
+      const tmp = Number(m.TMP || 0) / 10;
+      const curMa = Math.round(Number(m.CUR || 0) / 1000);
+      const avgMa = Math.round(Number(m.AVG || 0) / 1000);
+      const voltV = (Number(m.VLT || 0) / 1000000).toFixed(2);
+      const watts = Math.abs((Number(m.CUR || 0) / 1000000) * (Number(m.VLT || 0) / 1000000));
+
+      // Reactive ambient mood color based on temperature / charging
+      let mood = "rgba(61, 139, 255, 0.20)";
+      let moodSolid = "#3d8bff";
+      if (tmp >= 42) {
+        mood = "rgba(255, 79, 94, 0.22)";
+        moodSolid = "#ff4f5e";
+      } else if (tmp >= 38) {
+        mood = "rgba(255, 201, 60, 0.18)";
+        moodSolid = "#ffc93c";
+      } else if (m.STS === "Charging") {
+        mood = "rgba(48, 209, 88, 0.20)";
+        moodSolid = "#30d158";
+      }
+      document.documentElement.style.setProperty("--mood", mood);
+      document.documentElement.style.setProperty("--mood-solid", moodSolid);
+
+      // Ring
+      const ring = document.getElementById("battRing");
+      ring.style.strokeDashoffset = (RING_LEN * (1 - lvl / 100)).toFixed(2);
+      document.getElementById("bLevel").textContent = lvl + "%";
+      document.getElementById("bWatts").textContent = watts.toFixed(1) + " W";
+
+      const tmpEl = document.getElementById("bTemp");
+      tmpEl.textContent = tmp.toFixed(1) + "°C";
+      tmpEl.style.color = tmp >= 42 ? "var(--err)" : (tmp >= 38 ? "var(--warn)" : "var(--ok)");
+      document.getElementById("bCurr").textContent = (curMa >= 0 ? "+" : "") + curMa + " mA";
+      document.getElementById("bAvgLbl").textContent = "Méd: " + avgMa + " mA";
+      document.getElementById("bVolt").textContent = voltV + " V";
+      document.getElementById("bHealth").textContent = (m.HLT || "--") + "%";
+      document.getElementById("bCycLbl").textContent = (m.CYC && m.CYC !== "0") ? `${m.CYC} ciclos` : "Saúde";
+
+      const fcap = Number(m.FCAP || 100);
+      const capSuffix = (fcap > 0 && fcap < 100) ? ` · Limite ${fcap}%` : "";
+      let proto = "Descarregando" + capSuffix;
+      if (m.STS === "Charging") {
+        if (m.DCS === "1") proto = "SFC 2.0 Direct Charge" + capSuffix;
+        else if (Number(m.HVC) > 0) proto = "Carga Rápida HV" + capSuffix;
+        else proto = "Carregando (USB / Padrão)" + capSuffix;
+      } else if (m.STS === "Full") proto = "Carga Completa" + capSuffix;
+      else if (m.STS === "Not charging") proto = `Pausado em ${fcap}%`;
+      document.getElementById("bProto").textContent = proto;
+
+      // Rolling sparkline (keep last 24 samples)
+      histW.push(watts);
+      histT.push(tmp);
+      if (histW.length > 24) histW.shift();
+      if (histT.length > 24) histT.shift();
+      drawSparkline();
+
+      // CPU / RAM / ZRAM / Kernel chips
+      const c0 = Math.round(Number(m.CPU0 || 0) / 1000);
+      const c4 = Math.round(Number(m.CPU4 || 0) / 1000);
+      document.getElementById("cpuBadge").textContent = `${c0} · ${c4} MHz`;
+
+      const memTot = Number(m.MEM_TOT || 0);
+      const memAvl = Number(m.MEM_AVL || 0);
+      if (memTot > 0) {
+        const used = Math.max(0, memTot - memAvl);
+        const pct = Math.min(100, Math.round((used / memTot) * 100));
+        document.getElementById("ramVal").textContent = `${(used/1048576).toFixed(1)} / ${(memTot/1048576).toFixed(1)} GB (${pct}%)`;
+        document.getElementById("ramBar").style.width = pct + "%";
+      }
+      const zTot = Number(m.ZRAM_TOT || 0);
+      const zUsd = Number(m.ZRAM_USD || 0);
+      if (zTot > 0) {
+        const zPct = Math.min(100, Math.round((zUsd / zTot) * 100));
+        document.getElementById("zramVal").textContent = `${(zUsd/1048576).toFixed(1)} / ${(zTot/1048576).toFixed(1)} GB (${zPct}%)`;
+        document.getElementById("zramBar").style.width = zPct + "%";
+      }
+      document.getElementById("cTcp").textContent = (m.TCP || "--").toUpperCase();
+      document.getElementById("cSwp").textContent = m.SWAPN || "--";
+      document.getElementById("cRa").textContent = (m.RA || "--") + "K";
+      document.getElementById("cZalgo").textContent = (m.ZALGO || "--").toUpperCase();
+
+      // Mounts & AdBlock
+      const camOk = Number(m.CAM_SZ) > 10000;
+      const sysOk = Number(m.SYS_SZ) > 20000;
+      const vndOk = Number(m.VND_SZ) > 15000;
+      state.adbPaused = m.ADB_PAUSED === "1" ? "1" : "0";
+      const hstActive = Number(m.HST_SZ) > 100000;
+      const hstPausedOk = state.adbPaused === "1" && Number(m.HST_SZ) >= 20;
+
+      document.getElementById("mCamMeta").textContent = `${m.CAM_SZ} bytes`;
+      document.getElementById("mSysMeta").textContent = `${m.SYS_SZ} bytes`;
+      document.getElementById("mVndMeta").textContent = `${m.VND_SZ} bytes`;
+
+      setBadge("mCamBadge", camOk ? "ok" : "err", camOk ? "OK" : "ERRO");
+      setBadge("mSysBadge", sysOk ? "ok" : "err", sysOk ? "OK" : "0B");
+      setBadge("mVndBadge", vndOk ? "ok" : "err", vndOk ? "OK" : "0B");
+
+      if (hstActive) {
+        document.getElementById("mHostsMeta").textContent = `${(Number(m.HST_SZ)/1048576).toFixed(2)} MB · ${state.hstCnt} domínios`;
+        document.getElementById("adbSub").textContent = `Ativo · ${state.hstCnt} domínios bloqueados`;
+        setBadge("mHostsBadge", "ok", "ATIVO");
+      } else if (hstPausedOk) {
+        document.getElementById("mHostsMeta").textContent = `Pausado (${m.HST_SZ} B)`;
+        document.getElementById("adbSub").textContent = "Pausado temporariamente (hosts limpo)";
+        setBadge("mHostsBadge", "warn", "PAUSADO");
+      } else {
+        document.getElementById("mHostsMeta").textContent = `${m.HST_SZ} bytes`;
+        setBadge("mHostsBadge", "err", "ERRO");
+      }
+      document.getElementById("swAdblock").classList.toggle("on", hstActive);
+
+      const okCount = (camOk?1:0) + (sysOk?1:0) + (vndOk?1:0) + ((hstActive||hstPausedOk)?1:0);
+      setBadge("suiteSummary", okCount === 4 ? "ok" : "err", `${okCount}/4 OK`);
+
+      document.getElementById("hdrSub").textContent = `SM-A366E · ${elapsedMs} ms · ${okCount}/4 OK`;
+    }
+
+    function applyFullSettings(m) {
+      if (m.HST_CNT && m.HST_CNT !== "0") state.hstCnt = m.HST_CNT;
+
+      state.lh = m.LH === "1" ? "1" : "0";
+      document.getElementById("swProfile").classList.toggle("on", state.lh === "1");
+
+      state.hz = m.HZ === "0" ? "0" : "1";
+      document.getElementById("swHz").classList.toggle("on", state.hz === "1");
+      document.getElementById("hzSub").textContent = state.hz === "1" ? "Adaptável até 120 Hz ativo" : "Travado em 60 Hz (economia)";
+
+      state.edim = m.EDIM === "1" ? "1" : "0";
+      document.getElementById("swEdim").classList.toggle("on", state.edim === "1");
+
+      state.pbat = m.PBAT || "0";
+      state.pbth = m.PBTH || "90";
+      document.getElementById("pbMax").textContent = `Máxima ${state.pbth}%`;
+      ["pbOff","pbBasic","pbMax"].forEach(id => document.getElementById(id).classList.remove("active"));
+      if (state.pbat === "0") document.getElementById("pbOff").classList.add("active");
+      else if (state.pbat === "1") document.getElementById("pbMax").classList.add("active");
+      else document.getElementById("pbBasic").classList.add("active");
+
+      const animNum = Number(m.ANIM);
+      ["05","075","10"].forEach(k => document.getElementById("anim" + k).classList.remove("active"));
+      if (!isNaN(animNum)) {
+        if (Math.abs(animNum - 0.5) < 0.03) document.getElementById("anim05").classList.add("active");
+        else if (Math.abs(animNum - 0.75) < 0.03) document.getElementById("anim075").classList.add("active");
+        else if (Math.abs(animNum - 1.0) < 0.03) document.getElementById("anim10").classList.add("active");
+      }
+
+      state.tube = m.TUBE === "1" ? "1" : "0";
+      document.getElementById("swTube").classList.toggle("on", state.tube === "1");
+
+      state.k2hd = (m.K2HD && m.K2HD !== "0") ? "1" : "0";
+      document.getElementById("swK2hd").classList.toggle("on", state.k2hd === "1");
+
+      state.adbPort = m.ADB_PORT || "";
+      state.wifiIp = m.WIFI_IP || "Sem Wi-Fi";
+      const wifiOn = state.adbPort === "5555";
+      document.getElementById("swAdbWifi").classList.toggle("on", wifiOn);
+      document.getElementById("adbWifiMeta").textContent = wifiOn
+        ? `Ativo em ${state.wifiIp}:5555`
+        : `Desligado (IP: ${state.wifiIp})`;
+    }
+
+    function cleanParen(val) {
+      if (!val || val === "--") return "--";
+      const m = val.match(/\(([^)]+)\)/);
+      const inner = m ? m[1] : val;
+      return inner === "NONE" ? "--" : inner;
+    }
+
+    function formatRoute(raw) {
+      const r = (raw || "").toLowerCase();
+      if (r.includes("bt_a2dp")) return "Bluetooth A2DP";
+      if (r.includes("ble_headset") || r.includes("ble_broadcast")) return "Bluetooth LE Audio";
+      if (r.includes("usb_headset") || r.includes("usb_device")) return "Fone USB-C";
+      if (r.includes("headset") || r.includes("headphone")) return "Fone com Fio";
+      if (r.includes("speaker")) return "Alto-falante";
+      return raw || "--";
+    }
+
+    async function refreshBt(notify) {
+      const r = await execRoot(`${API} bt`);
+      if (!r.stdout) return;
+      const m = parseKV(r.stdout);
+
+      const routeFriendly = formatRoute(m.BT_ROUTE);
+      const activeMac = m.BT_ACTIVE_MAC || "null";
+      const connected = activeMac !== "null" && m.BT_DEV_NAME && m.BT_DEV_NAME !== "Nenhum";
+      const bleInfo = (m.BT_BLE_CONN && m.BT_BLE_CONN !== "Nenhum") ? ` · BLE: ${m.BT_BLE_CONN}` : "";
+      document.getElementById("btRouteMeta").textContent = `Saída: ${routeFriendly}${bleInfo}`;
+
+      const orb = document.getElementById("btOrb");
+      const diag = document.getElementById("btDiagBox");
+
+      if (!connected) {
+        orb.classList.remove("live");
+        document.getElementById("btName").textContent = "Nenhum fone A2DP ativo";
+        const isUsb = routeFriendly === "Fone USB-C";
+        setBadge("btStateBadge", isUsb ? "info" : "warn", isUsb ? "USB-C" : "STANDBY");
+        document.getElementById("btCodec").textContent = isUsb ? "PCM USB" : "--";
+        document.getElementById("btFormat").textContent = isUsb ? "Digital Direto" : "--";
+        document.getElementById("btChannel").textContent = `Offload: ${m.BT_OFFLOAD === "true" ? "Ativo" : "Off"}`;
+        document.getElementById("btCaps").textContent = "A2DP offline";
+        diag.className = "verdict";
+        diag.textContent = isUsb
+          ? "Fone USB-C conectado. Ative o Upscaler UHQ ou Tube Amp Pro abaixo para testar."
+          : "Conecte seu fone Bluetooth e toque em Diagnosticar para ler o codec real e os codecs suportados pelo chip dele.";
+      } else {
+        orb.classList.add("live");
+        const battTxt = (m.BT_BATT && m.BT_BATT !== "--") ? ` (${m.BT_BATT}%)` : "";
+        document.getElementById("btName").textContent = m.BT_DEV_NAME + battTxt;
+        setBadge("btStateBadge", "ok", m.BT_PLAYING === "true" ? "TOCANDO" : "CONECTADO");
+
+        const codec = m.BT_CODEC || "--";
+        const srRaw = cleanParen(m.BT_SR);
+        const srTxt = srRaw !== "--" && !isNaN(Number(srRaw)) ? `${(Number(srRaw)/1000).toFixed(1).replace(".0","")} kHz` : srRaw;
+        const bpsRaw = cleanParen(m.BT_BPS);
+        const bpsTxt = bpsRaw !== "--" ? `${bpsRaw}-bit` : "--";
+        const chRaw = cleanParen(m.BT_CH);
+        const chTxt = chRaw === "STEREO" ? "Estéreo" : (chRaw === "MONO" ? "Mono" : chRaw);
+
+        let extra = m.BT_OFFLOAD === "true" ? "DSP Offload" : "SW";
+        if (codec.toUpperCase() === "LDAC") {
+          const sp1 = Number(m.BT_SP1 || 0);
+          extra = sp1 === 1000 ? "990 kbps" : (sp1 === 1001 ? "660 kbps" : (sp1 === 1002 ? "330 kbps" : "Adaptável"));
+        }
+
+        document.getElementById("btCodec").textContent = codec;
+        document.getElementById("btFormat").textContent = `${srTxt} · ${bpsTxt}`;
+        document.getElementById("btChannel").textContent = `${chTxt} · ${extra}`;
+        document.getElementById("btCaps").textContent = m.BT_CAPS !== "--" ? m.BT_CAPS : codec;
+
+        const caps = (m.BT_CAPS || "").toUpperCase();
+        const cUp = codec.toUpperCase();
+        if (cUp === "SBC" && (caps.includes("LDAC") || caps.includes("APTX") || caps.includes("AAC") || caps.includes("SSC"))) {
+          diag.className = "verdict warn";
+          diag.textContent = `Operando em SBC, mas o fone suporta [${m.BT_CAPS}]. Desative Multiponto / Modo Jogo no app do fone.`;
+        } else if (cUp === "AAC" && (caps.includes("LDAC") || caps.includes("SSC"))) {
+          diag.className = "verdict warn";
+          diag.textContent = `Em AAC, mas o fone aceita codec superior (${m.BT_CAPS}). Ative LDAC / Áudio HD nos ajustes Bluetooth.`;
+        } else if (cUp === "AAC" && !caps.includes("LDAC") && !caps.includes("APTX") && !caps.includes("SSC")) {
+          diag.className = "verdict ok";
+          diag.textContent = `Qualidade máxima atingida em AAC. O chip deste fone suporta apenas [${m.BT_CAPS}] — sem suporte físico a LDAC/aptX.`;
+        } else if (cUp === "LDAC" || cUp === "SSC" || cUp.includes("APTX")) {
+          diag.className = "verdict ok";
+          diag.textContent = `Áudio HD ativo (${codec} · ${srTxt} / ${bpsTxt}) via ${extra}.`;
+        } else {
+          diag.className = "verdict";
+          diag.textContent = `Conectado via ${codec}. Codecs do fone: ${m.BT_CAPS}.`;
+        }
+      }
+      if (notify) toast("Diagnóstico de áudio atualizado");
+    }
+
+    async function refreshFast() {
+      if (busyFast || document.hidden) return;
+      busyFast = true;
+      const t0 = performance.now();
+      try {
+        const r = await execRoot(`${API} fast`);
+        const dt = Math.round(performance.now() - t0);
+        if (r.stdout) applyFastData(parseKV(r.stdout), dt);
+      } finally {
+        busyFast = false;
+      }
+    }
+
+    async function refreshAll() {
+      busyFast = true;
+      const t0 = performance.now();
+      try {
+        const r = await execRoot(`${API} full`);
+        const dt = Math.round(performance.now() - t0);
+        if (r.stdout) {
+          const m = parseKV(r.stdout);
+          applyFullSettings(m);
+          applyFastData(m, dt);
+        }
+      } finally {
+        busyFast = false;
+      }
+      refreshBt(false);
+    }
+
+    function startLiveLoop() {
+      if (liveTimer) clearInterval(liveTimer);
+      if (liveOn) liveTimer = setInterval(refreshFast, 2200);
+    }
+
+    function toggleLive() {
+      liveOn = !liveOn;
+      document.getElementById("btnLive").classList.toggle("on", liveOn);
+      document.getElementById("liveTxt").textContent = liveOn ? "AO VIVO" : "PAUSADO";
+      startLiveLoop();
+      if (liveOn) refreshFast();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && liveOn) refreshFast();
+    });
+
+    async function runAction(fn) {
+      if (busyAction) return;
+      busyAction = true;
+      try { await fn(); } finally { busyAction = false; }
+    }
+
+    async function setBatteryProtect(val) {
+      await runAction(async () => {
+        await execRoot(`cmd settings put global protect_battery ${val}`);
+        toast(val === "0" ? "Proteção desativada" : (val === "3" ? "Proteção Básica (100%)" : `Proteção Máxima (${state.pbth}%)`));
+        await refreshAll();
+      });
+    }
+
+    async function toggleTube() {
+      await runAction(async () => {
+        const next = state.tube === "1" ? "0" : "1";
+        await execRoot(`cmd settings put system tube_amp_effect ${next}`);
+        toast(next === "1" ? "Tube Amp Pro ativado" : "Tube Amp Pro desligado");
+        await refreshAll();
+      });
+    }
+
+    async function toggleK2hd() {
+      await runAction(async () => {
+        const next = state.k2hd === "1" ? "0" : "2";
+        await execRoot(`cmd settings put system k2hd_effect ${next}`);
+        toast(next !== "0" ? "Upscaler UHQ ativado" : "Upscaler UHQ desligado");
+        await refreshAll();
+      });
+    }
+
+    async function toggleAdblock() {
+      await runAction(async () => {
+        const cmd = state.adbPaused === "1" ? "adblock_on" : "adblock_off";
+        const r = await execRoot(`${API} ${cmd}`);
+        toast((r.stdout || "AdBlock alterado").trim());
+        await refreshFast();
+      });
+    }
+
+    async function updateHosts() {
+      await runAction(async () => {
+        setBtnLoading("btnUpdateHosts", true);
+        showConsole("modConsole", "Baixando lista atualizada do StevenBlack...");
+        try {
+          const r = await execRoot(`${API} update_hosts`);
+          const out = (r.stdout || r.stderr || "").trim();
+          if (out.startsWith("OK:")) {
+            showConsole("modConsole", out.slice(3));
+            toast("Lista de Hosts atualizada!");
+          } else {
+            showConsole("modConsole", out.replace(/^ERR:/, ""));
+            toast("Falha ao atualizar Hosts");
+          }
+          await refreshAll();
+        } finally {
+          setBtnLoading("btnUpdateHosts", false);
+        }
+      });
+    }
+
+    async function runRepair() {
+      await runAction(async () => {
+        setBtnLoading("btnRepair", true);
+        try {
+          const r = await execRoot("sh /data/adb/modules/z_a36_suite/apply_temp.sh");
+          showConsole("modConsole", (r.stdout + "\n" + r.stderr).trim());
+          toast(r.errno === 0 ? "Mounts e ajustes validados!" : "Verifique o log");
+          await refreshAll();
+        } finally {
+          setBtnLoading("btnRepair", false);
+        }
+      });
+    }
+
+    async function toggleProfile() {
+      await runAction(async () => {
+        const next = state.lh === "1" ? "0" : "1";
+        await execRoot(`cmd settings put global sem_low_heat_mode ${next}`);
+        toast(next === "1" ? "Perfil Leve ativado" : "Perfil Padrão ativado");
+        await refreshAll();
+      });
+    }
+
+    async function toggleHz() {
+      await runAction(async () => {
+        const next = state.hz === "1" ? "0" : "1";
+        await execRoot(`cmd settings put secure refresh_rate_mode ${next}`);
+        toast(next === "1" ? "Tela em 120 Hz" : "Tela em 60 Hz");
+        await refreshAll();
+      });
+    }
+
+    async function toggleEdim() {
+      await runAction(async () => {
+        const next = state.edim === "1" ? "0" : "1";
+        await execRoot(`cmd settings put secure reduce_bright_colors_activated ${next}`);
+        toast(next === "1" ? "Extra Dim ativado" : "Extra Dim desligado");
+        await refreshAll();
+      });
+    }
+
+    async function setAnim(val) {
+      await runAction(async () => {
+        await execRoot(`cmd settings put global window_animation_scale ${val}; cmd settings put global transition_animation_scale ${val}; cmd settings put global animator_duration_scale ${val}`);
+        toast(`Animações em ${val}x`);
+        await refreshAll();
+      });
+    }
+
+    async function fixCameraLog() {
+      await runAction(async () => {
+        const r = await execRoot(`${API} fix_cam_log`);
+        showConsole("toolConsole", (r.stdout || r.stderr || "").trim());
+        toast("LOG da Câmera limpo!");
+      });
+    }
+
+    async function toggleAdbWifi() {
+      await runAction(async () => {
+        const cmd = state.adbPort === "5555" ? "adbwifi_off" : "adbwifi_on";
+        const r = await execRoot(`${API} ${cmd}`);
+        toast((r.stdout || "ADB Wi-Fi alterado").trim());
+        await refreshAll();
+      });
+    }
+
+    async function compileArt() {
+      await runAction(async () => {
+        setBtnLoading("btnArt", true);
+        showConsole("toolConsole", "Compilando ART (speed-profile) nos apps principais...");
+        try {
+          const cmd = "for p in com.android.systemui com.sec.android.app.launcher com.sec.android.app.camera com.sec.android.gallery3d com.whatsapp com.android.settings; do echo -n \"$p: \"; cmd package compile -m speed-profile -f $p; done";
+          const r = await execRoot(cmd);
+          showConsole("toolConsole", (r.stdout + "\n" + r.stderr).trim());
+          toast("Compilação ART concluída!");
+        } finally {
+          setBtnLoading("btnArt", false);
+        }
+      });
+    }
+
+    refreshAll();
+    startLiveLoop();
+  </script>
+</body>
+</html>
