@@ -1,67 +1,69 @@
 # Galaxy A36 Ultimate Suite (`z_a36_suite`)
 
-Módulo unificado para **KernelSU** (compatível com `magic_mount_rs`) voltado ao **Samsung Galaxy A36 (`SM-A366E` / `a36xq` · Snapdragon 6 Gen 3 `SM6475`)** rodando **One UI 9 (Android 17)**.
+**English** | [Português (Brasil)](README.pt-BR.md)
+
+All-in-one **KernelSU** module (compatible with `magic_mount_rs`) built specifically for the **Samsung Galaxy A36 (`SM-A366E` / `a36xq` · Snapdragon 6 Gen 3 `SM6475`)** running **One UI 9 (Android 17)**.
 
 > [!NOTE]
-> Todos os ajustes foram auditados diretamente no aparelho (XMLs, `SamsungCamera 17.0.00.82`, `dumpsys`, kernel `/sys` e contextos SELinux), sem flags mortas ou promessas incompatíveis com o hardware/HAL.
+> Every flag, sysctl, and SELinux context in this module was audited directly on the target device (`SamsungCamera 17.0.00.82`, XMLs, `dumpsys`, kernel `/sys` nodes) — no dead flags or unsupported hardware claims.
 
 ---
 
-## Recursos incluídos (v2.0)
+## Included Features (v2.0)
 
-### 1. Camera Mod (`camera-feature.xml` + permissões Camera2)
-- **Ultra-wide (`0.5×`) liberada em Vídeo `UHD 30` (4K)** via `seamless-zoom-support="true"` no perfil `3840X2160`.
-- **Correção da Galeria na Câmera:** `SUPPORT_QUICK_VIEW_PLUS="false"` + `SUPPORT_QUICK_VIEW_SCALE_VI="true"` para abrir `ImageQuickViewActivity` diretamente ao tocar na miniatura.
-- **Flags verificadas no `SamsungCamera 17.0.00.82`:** Camera Assistant completo (Adaptive Pixel, Auto Lens Switching, Crop Zoom 2x/10x, Distortion Correction, Focus Peaking, Focus Priority/Speed, Fast Shutter, Picture/Video Softening, Wide Flash Menu, Night Video), Histograma, High Bitrate Video, Multi-Mic / Bluetooth Mix Mic, Max Night Shot, Hyperlapse Night/UHD/VDIS/SuperSteady, Motion Photo 50 MP / Best Face / VDIS, Document Scan Object Removal, Horizon Lock, Single Take, transição de lente rápida (`100 ms`), fila de pós-processamento (`30` frames) e `SUPPORT_LOG_VIDEO="false"` (evita `err -22` no Vídeo Pro em sistemas com spoof de modelo).
-- Permissões Camera2 em `/vendor/etc/permissions/` com contexto SELinux `u:object_r:vendor_configs_file:s0`.
+### 1. Camera Mod (`camera-feature.xml` + Camera2 permissions)
+- **Ultra-wide (`0.5×`) unlocked in `UHD 30` (4K) Video** via `seamless-zoom-support="true"` on the `3840X2160` camcorder profile.
+- **Camera → Gallery thumbnail fix:** `SUPPORT_QUICK_VIEW_PLUS="false"` + `SUPPORT_QUICK_VIEW_SCALE_VI="true"` so tapping the thumbnail opens `ImageQuickViewActivity` cleanly.
+- **Verified `SamsungCamera 17.0.00.82` flags:** full Camera Assistant suite (Adaptive Pixel, Auto Lens Switching, Crop Zoom 2x/10x, Distortion Correction, Focus Peaking, Focus Priority/Speed, Fast Shutter, Picture/Video Softening, Wide Flash Menu, Night Video), Histogram, High Bitrate Video, Multi-Mic / Bluetooth Mix Mic, Max Night Shot, Hyperlapse Night/UHD/VDIS/SuperSteady, Motion Photo 50 MP / Best Face / VDIS, Document Scan Object Removal, Horizon Lock, Single Take, fast lens transition (`100 ms`), 30-frame post-processing queue, and `SUPPORT_LOG_VIDEO="false"` (prevents `err -22` in Pro Video on model-spoofed setups).
+- Camera2 permissions under `/vendor/etc/permissions/` with proper `u:object_r:vendor_configs_file:s0` SELinux context.
 
 ### 2. One UI 9 Tweaks (`floating_feature.xml` System & Vendor)
-- **Perfil de Desempenho Leve (`LOW_HEAT_MODE`)** e **Processamento aprimorado (`ENHANCED_CPU_RESPONSIVENESS`)**.
-- **Saúde e ciclos da bateria (`BSOH_SETTINGS`)**, carregamento rápido **PD HV**, **Night Dim**, **Brilho Extra**, **Brilho de Vídeo (HDR Effect)**, **VoIP Sound Louder**, **AOD Fullscreen + animação de brilho**, **Desktop Windowing** e **Story Editor**.
-- 100% compatível com o módulo `a36_to_flagship` (preserva todas as flags de IA/Flagship).
+- **Light Performance Profile (`LOW_HEAT_MODE`)** and **Enhanced Processing (`ENHANCED_CPU_RESPONSIVENESS`)**.
+- **Battery Health & Cycle Count (`BSOH_SETTINGS`)**, **PD HV** fast charging, **Night Dim**, **Extra Brightness**, **Video Brightness (HDR Effect)**, **VoIP Sound Louder**, **AOD Fullscreen + brightness animation**, **Desktop Windowing**, and **Story Editor**.
+- Fully compatible with `a36_to_flagship` (preserves all flagship/Galaxy AI floating features).
 
-### 3. Otimização de Rede, Memória e Armazenamento (`apply_temp.sh`)
-- **Rede:** TCP Congestion Control alterado para **`bbr`**.
-- **Memória / VM:** `vm.swappiness=80`, `vm.vfs_cache_pressure=80` e troca segura de ZRAM para **`lz4`** (só executa quando o uso da ZRAM é baixo, evitando OOM).
-- **Armazenamento UFS:** `read_ahead_kb` reduzido de `512` para **`128 KB`** nos blocos `sd*` e `dm-*`.
-- **Anti-ANR pós-boot:** `service.sh` aguarda `sys.boot_completed=1` + `18s` extras antes de rodar para não disputar CPU/Binder com a SystemUI no desbloqueio.
-- **Mounts seguros para `magic_mount_rs`:** nunca desmonta para arquivo dummy de `0 bytes`, valida tamanhos e contextos SELinux (`system_file` / `vendor_configs_file` / `restorecon` MCS nas preferências da Câmera).
+### 3. Network, Memory & Storage Tuning (`apply_temp.sh`)
+- **Network:** switches TCP Congestion Control to **`bbr`**.
+- **Memory / VM:** `vm.swappiness=80`, `vm.vfs_cache_pressure=80`, and a safe ZRAM switch to **`lz4`** (only runs when ZRAM usage is low to prevent OOM).
+- **UFS Storage I/O:** tunes `read_ahead_kb` from `512` to **`128 KB`** across `sd*` and `dm-*` block devices.
+- **Boot ANR protection:** `service.sh` waits for `sys.boot_completed=1` plus an extra `18s` delay so it never competes with `SystemUI` during unlock.
+- **`magic_mount_rs`-safe mounts:** never unmounts down to 0-byte dummy files, verifies file sizes and SELinux labels (`system_file` / `vendor_configs_file` / MCS `restorecon` on Camera shared preferences).
 
 ### 4. AdBlock Hosts (StevenBlack Unified)
-- Lista unificada com **85k+ domínios bloqueados** em `/system/etc/hosts`.
-- **Pausável com segurança:** alterna via bind-mount para `hosts_clean` (`127.0.0.1 localhost`) sem expor arquivo vazio.
-- **Atualizável direto pela WebUI** via `/system/bin/curl` com validação de integridade antes de substituir.
+- Systemless hosts blocking **85k+ ad & tracker domains** at `/system/etc/hosts`.
+- **Safely pausable:** swaps via bind-mount to `hosts_clean` (`127.0.0.1 localhost`) without ever exposing a 0-byte file.
+- **In-app updater:** download the latest StevenBlack list directly from the WebUI using `/system/bin/curl` with integrity validation before replacing.
 
-### 5. WebUI v2.0 Dinâmica (`webroot/index.html` + `webui_api.sh`)
-Interface AMOLED nativa para o KernelSU Manager com 4 abas:
-- **Painel:** anel animado de carga/potência, gráfico SVG ao vivo (Potência & Temperatura), ciclos reais da bateria, proteção da bateria (Desativada / Básica / Máxima), clocks CPU (Little/Big), barras de RAM/ZRAM e chips do kernel (`TCP`, `SWP`, `I/O`, `ZRAM`).
-- **Áudio:** diagnóstico em tempo real de fone Bluetooth A2DP/BLE/USB-C (codec ativo, kHz, bits, DSP Offload e lista real de codecs suportados pelo chip do fone), além de switches para **Tube Amp Pro** e **Upscaler UHQ (USB-C)**.
-- **Módulos:** status dos 4 mounts, switch **AdBlock ON/Pausado**, botão **Atualizar Lista de Hosts** e **Reparar & Reaplicar Tudo**.
-- **Ajustes:** switches táteis para **Perfil Leve**, **120 Hz / 60 Hz**, **Extra Dim**, **Animações (0.5x / 0.75x / 1.0x)**, **ADB Wi-Fi (`5555`)**, **Limpar LOG Câmera** e **Compilar ART (`speed-profile`)**.
-
----
-
-## Instalação
-1. Baixe (ou gere via `build.ps1`) o arquivo `A36_Ultimate_Suite.zip`.
-2. Instale pelo **KernelSU Manager → Módulos → Instalar**.
-3. Reinicie o aparelho (ou use **Soft-Reboot** do próprio KernelSU).
-4. Abra **KernelSU Manager → Módulos → Galaxy A36 Ultimate Suite → WebUI** para acessar o painel de controle.
+### 5. Dynamic Live WebUI v2.0 (`webroot/index.html` + `webui_api.sh`)
+Native AMOLED KernelSU WebUI with 4 floating-dock tabs (no extra Action button in KernelSU Manager to prevent accidental taps):
+- **Painel (Dashboard):** animated radial battery/wattage gauge, real-time SVG sparkline (Power & Temperature), battery health & real cycle count, One UI 9 Battery Protection selector (Off / Basic / Maximum), CPU Little/Big clocks, RAM & ZRAM usage bars, and live kernel chips (`TCP`, `SWP`, `I/O`, `ZRAM`).
+- **Áudio (Audio Studio):** real-time Bluetooth A2DP/BLE/USB-C diagnostics (active codec, kHz, bit depth, DSP offload, and actual hardware-supported codecs reported by the connected headset), plus **Tube Amp Pro** and **UHQ Upscaler (USB-C)** toggles.
+- **Módulos (Modules):** live integrity check for all 4 mounts, **AdBlock ON/Paused** switch, **Update Hosts** button, and **Repair & Reapply** action.
+- **Ajustes (Tweaks):** tactile One UI switches for **Light Profile**, **120 Hz / 60 Hz**, **Extra Dim**, **Animation Scale (`0.5x / 0.75x / 1.0x`)**, **ADB Wi-Fi (`5555`)**, **Clear Camera LOG Prefs**, and **ART `speed-profile` Compiler**.
 
 ---
 
-## Como empacotar o ZIP (Windows / PowerShell)
+## Installation
+1. Download `A36_Ultimate_Suite.zip` from [Releases](https://github.com/cai0fps/Galaxy-A36-Ultimate-Suite/releases) (or build it via `build.ps1`).
+2. Install via **KernelSU Manager → Modules → Install**.
+3. Reboot (or use KernelSU's built-in **Soft-Reboot**).
+4. Open **KernelSU Manager → Modules → Galaxy A36 Ultimate Suite → WebUI**.
+
+---
+
+## Building the Flashable ZIP (Windows / PowerShell)
 ```powershell
 .\build.ps1
 ```
-O script normaliza todas as quebras de linha para `LF`, garante caminhos POSIX (`/`) dentro do ZIP e gera `dist\A36_Ultimate_Suite.zip` excluindo arquivos exclusivos do repositório.
+Normalizes line endings to `LF`, enforces POSIX (`/`) paths inside the archive, excludes repository-only files, and outputs `dist\A36_Ultimate_Suite.zip`.
 
 ---
 
-## Limitações conhecidas de hardware / HAL (`SM-A366E`)
-- **Câmera HAL (`camera.qcom.so`):** os sensores físicos reportam nível `LIMITED` sem `RAW_SENSOR` nativo nem `cameraId=20` (por isso *Gravação Dupla* no modo Vídeo, *LOG 10-bit* e *HDR10+ 10-bit* não são ativados; para fotos `.dng`, use apps de terceiros como o ProShot).
-- **Bluetooth HD (`LDAC` / `aptX` / `SSC`):** o aparelho possui suporte completo no sistema; os codecs exibidos dependem do suporte físico do fone conectado.
+## Known Hardware / HAL Limitations (`SM-A366E`)
+- **Camera HAL (`camera.qcom.so`):** physical sensors report `LIMITED` without native `RAW_SENSOR` or logical `cameraId=20` (so Dual Recording in Video mode, 10-bit LOG, and 10-bit HDR10+ are not enabled; for `.dng` capture, use third-party apps like ProShot).
+- **Bluetooth HD (`LDAC` / `aptX` / `SSC`):** fully supported by the phone; available codecs depend on the hardware capabilities of the connected headset.
 
 ---
 
-## Licença
-Distribuído sob a licença [MIT](LICENSE).
+## License
+Released under the [MIT License](LICENSE).
