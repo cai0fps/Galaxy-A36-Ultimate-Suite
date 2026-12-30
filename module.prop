@@ -1,0 +1,6 @@
+id=z_a36_suite
+name=Galaxy A36 Ultimate Suite
+version=2.0
+versionCode=4
+author=Custom (SM-A366E / SM6475)
+description=Suite unificada para Galaxy A36 (SM-A366E · One UI 9 / Android 17): Camera Mod (flags verificadas + 0.5x em UHD 30 + correcao da Galeria), One UI 9 Tweaks (Perfil Leve, Saude/Ciclos da Bateria, Night Dim, Brilho Extra, Desktop Windowing, AOD Fullscreen), otimizacao de rede/memoria/I/O (TCP BBR, swappiness/vfs 80, read_ahead 128KB, ZRAM LZ4 seguro), AdBlock Hosts (pausavel e atualizavel) e WebUI v2.0 dinamica no KernelSU.
