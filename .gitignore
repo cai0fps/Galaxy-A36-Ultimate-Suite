@@ -1,0 +1,12 @@
+# Build outputs & temp files
+dist/
+*.zip
+*.tmp
+.adblock_paused
+.hosts_download.tmp
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
