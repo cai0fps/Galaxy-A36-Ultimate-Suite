@@ -4,7 +4,7 @@ $distDir = Join-Path $root "dist"
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 $zipPath = Join-Path $distDir "A36_Ultimate_Suite.zip"
 
-$excludeNames = @("README.md", "LICENSE", ".gitignore", "build.ps1")
+$excludeNames = @("README.md", "README.pt-BR.md", "LICENSE", ".gitignore", "build.ps1")
 $excludeDirs = @(".git", "dist")
 
 # Normalize LF on text/script module files
