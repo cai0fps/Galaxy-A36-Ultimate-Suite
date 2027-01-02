@@ -8,7 +8,7 @@ $excludeNames = @("README.md", "README.pt-BR.md", "LICENSE", ".gitignore", "buil
 $excludeDirs = @(".git", "dist")
 
 # Normalize LF on text/script module files
-$textFiles = @("module.prop", "hosts_clean", "customize.sh", "service.sh", "apply_temp.sh", "webui_api.sh", "webroot\index.html")
+$textFiles = @("module.prop", "hosts_clean", "customize.sh", "post-fs-data.sh", "boot-completed.sh", "service.sh", "apply_temp.sh", "webui_api.sh", "webroot\index.html")
 foreach ($rel in $textFiles) {
   $p = Join-Path $root $rel
   if (Test-Path $p) {
