@@ -1,6 +1,7 @@
 id=z_a36_suite
 name=Galaxy A36 Ultimate Suite
-version=2.1
-versionCode=5
-author=Custom (SM-A366E / SM6475)
-description=Suite unificada para Galaxy A36 (SM-A366E · One UI 9 / Android 17): Camera Mod (flags verificadas + 0.5x em UHD 30 + correcao da Galeria), One UI 9 Tweaks (sincronizado via post-fs-data com a36_to_flagship), boot-completed assincrono com log, TCP BBR, swappiness/vfs 80, read_ahead 128KB, AdBlock Hosts (pausavel e atualizavel) e WebUI v2.1 dinamica no KernelSU.
+version=2.2
+versionCode=6
+author=cai0fps
+description=Suite unificada para Galaxy A36 (One UI 9): Camera Mod, tweaks de sistema/rede/memória, AdBlock Hosts e WebUI ao vivo.
+updateJson=https://raw.githubusercontent.com/cai0fps/Galaxy-A36-Ultimate-Suite/main/update.json
