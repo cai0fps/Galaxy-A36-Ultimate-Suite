@@ -566,7 +566,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">
-          A36 Control <span class="brand-tag">v2.1</span>
+          A36 Control <span class="brand-tag">v2.2</span>
         </div>
         <div class="brand-sub" id="hdrSub">SM-A366E · Conectando...</div>
       </div>
@@ -768,10 +768,14 @@
           </div>
           <div class="switch ok" id="swAdblock" onclick="toggleAdblock()"></div>
         </div>
-        <div style="margin-top:12px;">
+        <div class="btn-grid" style="margin-top:12px;">
           <button class="btn" id="btnUpdateHosts" onclick="updateHosts()">
             <span class="spinner"></span>
-            <span>Atualizar Lista de Hosts</span>
+            <span>Atualizar Hosts</span>
+          </button>
+          <button class="btn" id="btnCheckUpd" onclick="checkModUpdate()">
+            <span class="spinner"></span>
+            <span>Checar Atualização</span>
           </button>
         </div>
         <div class="console" id="modConsole"></div>
@@ -1337,6 +1341,29 @@
           await refreshAll();
         } finally {
           setBtnLoading("btnUpdateHosts", false);
+        }
+      });
+    }
+
+    async function checkModUpdate() {
+      await runAction(async () => {
+        setBtnLoading("btnCheckUpd", true);
+        showConsole("modConsole", "Consultando GitHub (update.json)...");
+        try {
+          const r = await execRoot(`${API} check_update`);
+          const out = (r.stdout || r.stderr || "").trim();
+          if (out.startsWith("UPDATE:")) {
+            showConsole("modConsole", out.slice(7));
+            toast("Nova atualização disponível!");
+          } else if (out.startsWith("OK:")) {
+            showConsole("modConsole", out.slice(3));
+            toast("Módulo já está atualizado!");
+          } else {
+            showConsole("modConsole", out.replace(/^ERR:/, ""));
+            toast("Erro ao checar atualização");
+          }
+        } finally {
+          setBtnLoading("btnCheckUpd", false);
         }
       });
     }
