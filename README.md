@@ -9,7 +9,7 @@ All-in-one **KernelSU** module (compatible with `magic_mount_rs`) built specific
 
 ---
 
-## Included Features (v2.0)
+## Included Features (v2.1)
 
 ### 1. Camera Mod (`camera-feature.xml` + Camera2 permissions)
 - **Ultra-wide (`0.5×`) unlocked in `UHD 30` (4K) Video** via `seamless-zoom-support="true"` on the `3840X2160` camcorder profile.
@@ -26,7 +26,8 @@ All-in-one **KernelSU** module (compatible with `magic_mount_rs`) built specific
 - **Network:** switches TCP Congestion Control to **`bbr`**.
 - **Memory / VM:** `vm.swappiness=80`, `vm.vfs_cache_pressure=80`, and a safe ZRAM switch to **`lz4`** (only runs when ZRAM usage is low to prevent OOM).
 - **UFS Storage I/O:** tunes `read_ahead_kb` from `512` to **`128 KB`** across `sd*` and `dm-*` block devices.
-- **Boot ANR protection:** `service.sh` waits for `sys.boot_completed=1` plus an extra `18s` delay so it never competes with `SystemUI` during unlock.
+- **Boot reliability & `a36_to_flagship` compatibility:** `post-fs-data.sh` syncs the unified `floating_feature.xml` before `magic_mount_rs` mounts it (with backup in `.flagship_ff.bak`), while `boot-completed.sh` runs asynchronously after `SystemUI` + `20s`, logs to `/data/local/tmp/z_a36_suite.log`, and re-enforces `vm.swappiness=80` after Samsung `sdhms` settles.
+- **Real `zygote64` verification:** WebUI checks `/proc/<PID>/mountinfo` of `zygote64` (`ZYG_CAM`, `ZYG_FF`), `kernel_umount` state, and includes a **Ver Log de Boot** viewer.
 - **`magic_mount_rs`-safe mounts:** never unmounts down to 0-byte dummy files, verifies file sizes and SELinux labels (`system_file` / `vendor_configs_file` / MCS `restorecon` on Camera shared preferences).
 
 ### 4. AdBlock Hosts (StevenBlack Unified)
