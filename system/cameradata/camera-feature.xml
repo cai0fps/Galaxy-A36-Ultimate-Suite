@@ -263,6 +263,7 @@
     <local name="SUPPORT_CAMERA_ASSISTANT_PICTURE_SOFTENING" value="true" />
     <local name="SUPPORT_CAMERA_ASSISTANT_VIDEO_SOFTENING" value="true" />
     <local name="SUPPORT_CAMERA_ASSISTANT_WIDE_FLASH_MENU" value="true" />
+    <local name="SUPPORT_FLASH_IN_WIDE_LENS" value="true" />
     <local name="SUPPORT_PHOTO_MAX_NIGHT_SHOT" value="true" />
     <local name="SUPPORT_POST_PROCESSING_MAX_NIGHT_SHOT" value="true" />
     <local name="SUPPORT_POST_PROCESSING_NIGHT_SHOT" value="true" />
