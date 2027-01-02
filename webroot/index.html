@@ -566,7 +566,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">
-          A36 Control <span class="brand-tag">v2.0</span>
+          A36 Control <span class="brand-tag">v2.1</span>
         </div>
         <div class="brand-sub" id="hdrSub">SM-A366E · Conectando...</div>
       </div>
@@ -748,11 +748,14 @@
           <span class="badge warn" id="mHostsBadge">...</span>
         </div>
 
-        <div style="margin-top:12px;">
+        <div class="verdict" id="zygDiagBox" style="display:none; margin-top:10px;"></div>
+
+        <div class="btn-grid" style="margin-top:12px;">
           <button class="btn primary" id="btnRepair" onclick="runRepair()">
             <span class="spinner"></span>
-            <span>Reparar &amp; Reaplicar Tudo</span>
+            <span>Reparar Tudo</span>
           </button>
+          <button class="btn" id="btnBootLog" onclick="showBootLog()">Ver Log de Boot</button>
         </div>
       </section>
 
@@ -1116,6 +1119,26 @@
       document.getElementById("adbWifiMeta").textContent = wifiOn
         ? `Ativo em ${state.wifiIp}:5555`
         : `Desligado (IP: ${state.wifiIp})`;
+
+      const zBox = document.getElementById("zygDiagBox");
+      if (zBox) {
+        const zCam = m.ZYG_CAM === "1";
+        const zFf = m.ZYG_FF === "1";
+        const umnt = m.KSU_UMOUNT === "1";
+        if (!zCam || !zFf) {
+          zBox.style.display = "block";
+          zBox.className = "verdict warn";
+          zBox.textContent = `Atenção: zygote64 ainda não carregou os arquivos atualizados (Câmera=${zCam?"OK":"PENDENTE"}, OneUI=${zFf?"OK":"PENDENTE"}). Execute um Soft-Reboot no KernelSU.`;
+        } else if (umnt) {
+          zBox.style.display = "block";
+          zBox.className = "verdict";
+          zBox.textContent = "zygote64 100% ativo. kernel_umount=1 está ligado: no KernelSU Manager → Superusuário, desative 'Desmontar módulos' em Câmera, Camera Assistant, Configurações e Assistência do aparelho.";
+        } else {
+          zBox.style.display = "block";
+          zBox.className = "verdict ok";
+          zBox.textContent = "zygote64 100% ativo com Camera Mod e One UI 9 Tweaks visíveis para todos os apps.";
+        }
+      }
     }
 
     function cleanParen(val) {
@@ -1315,6 +1338,13 @@
         } finally {
           setBtnLoading("btnUpdateHosts", false);
         }
+      });
+    }
+
+    async function showBootLog() {
+      await runAction(async () => {
+        const r = await execRoot(`${API} boot_log`);
+        showConsole("modConsole", (r.stdout || r.stderr || "Log vazio.").trim());
       });
     }
 
