@@ -107,6 +107,23 @@ emit_full() {
   echo "ADB_PORT=$(getprop service.adb.tcp.port)"
   WIFI_IP=$(ip -4 -o addr show wlan0 2>/dev/null | awk '{split($4,a,"/"); print a[1]; exit}')
   echo "WIFI_IP=${WIFI_IP:-Sem Wi-Fi}"
+
+  ZPID=$(pidof zygote64 2>/dev/null | awk '{print $1}')
+  Z_CAM=0; Z_FF=0
+  if [ -n "$ZPID" ] && [ -r "/proc/$ZPID/mountinfo" ]; then
+    grep -q "/system/cameradata/camera-feature.xml" "/proc/$ZPID/mountinfo" 2>/dev/null && Z_CAM=1
+    if grep -q "/system/etc/floating_feature.xml" "/proc/$ZPID/mountinfo" 2>/dev/null; then
+      # Confirm mounted floating_feature actually contains our LOW_HEAT_MODE flag
+      FF_SRC=$(awk '$5=="/system/etc/floating_feature.xml" {print $4}' "/proc/$ZPID/mountinfo" | tail -n 1)
+      if [ -n "$FF_SRC" ] && grep -q "LOW_HEAT_MODE" "/data${FF_SRC}" 2>/dev/null; then
+        Z_FF=1
+      fi
+    fi
+  fi
+  echo "ZYG_CAM=$Z_CAM"
+  echo "ZYG_FF=$Z_FF"
+  UMNT=$(/data/adb/ksu/bin/ksud feature get kernel_umount 2>/dev/null | awk '/^Value:/ {v=$2} END {print (v==""?0:v)}')
+  echo "KSU_UMOUNT=${UMNT:-0}"
 }
 
 emit_bt() {
@@ -305,10 +322,20 @@ update_hosts() {
   fi
 }
 
+show_boot_log() {
+  LOG="/data/local/tmp/z_a36_suite.log"
+  if [ -r "$LOG" ]; then
+    cat "$LOG"
+  else
+    echo "Nenhum log de boot registrado ainda (aguarde o proximo boot/soft-reboot ou toque em Reparar)."
+  fi
+}
+
 case "$ACTION" in
   fast) emit_fast ;;
   full) emit_full ;;
   bt) emit_bt ;;
+  boot_log) show_boot_log ;;
   adblock_on) toggle_adblock on ;;
   adblock_off) toggle_adblock off ;;
   update_hosts) update_hosts ;;
