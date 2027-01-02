@@ -26,7 +26,12 @@ mount_if_needed() {
   fi
 
   if [ "$NEED" -eq 1 ]; then
-    /system/bin/umount "$DST" 2>/dev/null || true
+    # Peel up to 3 stacked bind-mount layers cleanly before mounting fresh
+    TRIES=0
+    while [ $TRIES -lt 3 ]; do
+      /system/bin/umount "$DST" 2>/dev/null || break
+      TRIES=$((TRIES + 1))
+    done
     /system/bin/mount -o bind "$SRC" "$DST" || { echo "[!] Falha ao montar $DST"; return 1; }
     echo "[+] Mount aplicado: $DST"
   else
@@ -155,4 +160,4 @@ if [ "$ERR" -ne 0 ]; then
   echo "[!] Um ou mais mounts falharam — verifique acima."
   exit 1
 fi
-echo "[+] Galaxy A36 Ultimate Suite v2.0: TUDO OK!"
+echo "[+] Galaxy A36 Ultimate Suite v2.1: TUDO OK!"
