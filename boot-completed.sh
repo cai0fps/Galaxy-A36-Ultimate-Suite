@@ -23,7 +23,7 @@ LOCK="/data/local/tmp/.a36_boot_stamp"
   sleep 20
 
   {
-    echo "=== Galaxy A36 Ultimate Suite v2.1 (boot-completed) ==="
+    echo "=== Galaxy A36 Ultimate Suite v2.2 (boot-completed) ==="
     echo "Timestamp: $(date '+%Y-%m-%d %H:%M:%S')"
     echo "Zygote64 PID: $(pidof zygote64 2>/dev/null)"
     sh "$MODDIR/apply_temp.sh"
