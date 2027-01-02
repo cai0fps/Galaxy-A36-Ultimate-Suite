@@ -160,4 +160,4 @@ if [ "$ERR" -ne 0 ]; then
   echo "[!] Um ou mais mounts falharam — verifique acima."
   exit 1
 fi
-echo "[+] Galaxy A36 Ultimate Suite v2.1: TUDO OK!"
+echo "[+] Galaxy A36 Ultimate Suite v2.2: TUDO OK!"
