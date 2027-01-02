@@ -331,11 +331,38 @@ show_boot_log() {
   fi
 }
 
+check_update() {
+  URL=$(awk -F= '/^updateJson=/ {sub(/^updateJson=/,""); print; exit}' "$MODDIR/module.prop" 2>/dev/null)
+  LOCAL_VC=$(awk -F= '/^versionCode=/ {print $2+0; exit}' "$MODDIR/module.prop" 2>/dev/null)
+  LOCAL_V=$(awk -F= '/^version=/ {print $2; exit}' "$MODDIR/module.prop" 2>/dev/null)
+  if [ -z "$URL" ] || [ ! -x /system/bin/curl ]; then
+    echo "ERR:updateJson ou curl indisponivel."
+    return 1
+  fi
+  JSON=$(/system/bin/curl -fsSL --connect-timeout 8 --max-time 15 "$URL" 2>/dev/null)
+  if [ -z "$JSON" ]; then
+    echo "ERR:Falha ao consultar GitHub (verifique a internet)."
+    return 1
+  fi
+  REM_VC=$(echo "$JSON" | sed -n 's/.*"versionCode"[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/p' | head -n 1)
+  REM_V=$(echo "$JSON" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
+  if [ -z "$REM_VC" ]; then
+    echo "ERR:Resposta invalida de update.json."
+    return 1
+  fi
+  if [ "$REM_VC" -gt "${LOCAL_VC:-0}" ]; then
+    echo "UPDATE:Nova versao disponivel: ${REM_V} (instalada: v${LOCAL_V}). Atualize pelo KernelSU Manager!"
+  else
+    echo "OK:Modulo atualizado (v${LOCAL_V} / code ${LOCAL_VC})."
+  fi
+}
+
 case "$ACTION" in
   fast) emit_fast ;;
   full) emit_full ;;
   bt) emit_bt ;;
   boot_log) show_boot_log ;;
+  check_update) check_update ;;
   adblock_on) toggle_adblock on ;;
   adblock_off) toggle_adblock off ;;
   update_hosts) update_hosts ;;
