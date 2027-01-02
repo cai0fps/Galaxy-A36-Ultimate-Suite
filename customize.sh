@@ -1,6 +1,6 @@
 #!/system/bin/sh
 ui_print "--------------------------------------------"
-ui_print "    Galaxy A36 Ultimate Suite (v2.1)        "
+ui_print "    Galaxy A36 Ultimate Suite (v2.2)        "
 ui_print "    Target: SM-A366E / a36xq (SM6475)       "
 ui_print "--------------------------------------------"
 ui_print "- Camera Mod (One UI 9 + 0.5x em UHD 30)"
@@ -8,7 +8,7 @@ ui_print "- One UI 9 Tweaks (System & Vendor)"
 ui_print "- post-fs-data sync + boot-completed async"
 ui_print "- TCP BBR + VM/ZRAM + I/O 128KB tuning"
 ui_print "- AdBlock Hosts (pausavel e atualizavel)"
-ui_print "- Dynamic Live WebUI v2.1 + BT Diagnostics"
+ui_print "- Dynamic Live WebUI v2.2 + Auto Update"
 ui_print "- Configurando permissoes e SELinux..."
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644
 set_perm_recursive "$MODPATH/webroot" 0 0 0755 0644
