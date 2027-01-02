@@ -9,7 +9,7 @@ Módulo unificado para **KernelSU** (compatível com `magic_mount_rs`) voltado a
 
 ---
 
-## Recursos incluídos (v2.0)
+## Recursos incluídos (v2.1)
 
 ### 1. Camera Mod (`camera-feature.xml` + permissões Camera2)
 - **Ultra-wide (`0.5×`) liberada em Vídeo `UHD 30` (4K)** via `seamless-zoom-support="true"` no perfil `3840X2160`.
@@ -26,7 +26,8 @@ Módulo unificado para **KernelSU** (compatível com `magic_mount_rs`) voltado a
 - **Rede:** TCP Congestion Control alterado para **`bbr`**.
 - **Memória / VM:** `vm.swappiness=80`, `vm.vfs_cache_pressure=80` e troca segura de ZRAM para **`lz4`** (só executa quando o uso da ZRAM é baixo, evitando OOM).
 - **Armazenamento UFS:** `read_ahead_kb` reduzido de `512` para **`128 KB`** nos blocos `sd*` e `dm-*`.
-- **Anti-ANR pós-boot:** `service.sh` aguarda `sys.boot_completed=1` + `18s` extras antes de rodar para não disputar CPU/Binder com a SystemUI no desbloqueio.
+- **Confiabilidade no boot e compatibilidade com `a36_to_flagship`:** `post-fs-data.sh` sincroniza o `floating_feature.xml` unificado antes do `magic_mount_rs` montar (com backup em `.flagship_ff.bak`), enquanto `boot-completed.sh` roda em background após `SystemUI` + `20s`, grava `/data/local/tmp/z_a36_suite.log` e reforça `vm.swappiness=80` após o `sdhms`.
+- **Verificação real no `zygote64`:** a WebUI checa `/proc/<PID>/mountinfo` do `zygote64` (`ZYG_CAM`, `ZYG_FF`), o estado de `kernel_umount` e inclui o botão **Ver Log de Boot**.
 - **Mounts seguros para `magic_mount_rs`:** nunca desmonta para arquivo dummy de `0 bytes`, valida tamanhos e contextos SELinux (`system_file` / `vendor_configs_file` / `restorecon` MCS nas preferências da Câmera).
 
 ### 4. AdBlock Hosts (StevenBlack Unified)
